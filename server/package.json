@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/adminAuth.test.js test/adminRoutes.test.js test/urlSafety.test.js test/encoding.test.js test/articleFeedExclusion.test.js test/titleSignatureDedup.test.js test/editorial.test.js test/kev.test.js test/briefQuality.test.js test/html.test.js",
+    "test": "node --test test/adminAuth.test.js test/adminRoutes.test.js test/urlSafety.test.js test/encoding.test.js test/articleFeedExclusion.test.js test/titleSignatureDedup.test.js test/editorial.test.js test/kev.test.js test/briefQuality.test.js test/html.test.js test/llm.test.js",
     "dev": "nodemon index.js",
     "repair:encoding": "node scripts/repair-encoding.js"
   },
@@ -13,7 +13,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@mistralai/mistralai": "^1.11.0",
     "@prisma/client": "^5.22.0",
     "axios": "^1.13.2",
     "cors": "^2.8.5",

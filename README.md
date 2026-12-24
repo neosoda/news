@@ -59,20 +59,15 @@ flowchart TB
     PROCESS --> TRANSLATE["Traduction vers le français"]
     PROCESS --> BRIEF["Résumés et briefs IA"]
     TRANSLATE --> LIBRE["LibreTranslate"]
-    LIBRE -->|"Service indisponible"| LLM["Cascade LLM"]
+    LIBRE -->|"Service indisponible"| LLM["Passerelle LLM compatible OpenAI"]
     BRIEF --> LLM
-    LLM --> GROQ["Groq"]
-    GROQ -->|"Erreur ou quota"| MISTRAL["Mistral"]
-    MISTRAL -->|"Échec"| OPEN["OpenRouter — modèles de repli"]
+    LLM --> COMBO["Modèle / combo configuré"]
     style RSS fill:#102a42,stroke:#67dbe5,color:#fff
     style PROCESS fill:#102a42,stroke:#67dbe5,color:#fff
     style LLM fill:#25315a,stroke:#9c9cf9,color:#fff
-    style GROQ fill:#173f4c,stroke:#67dbe5,color:#fff
-    style MISTRAL fill:#25315a,stroke:#9c9cf9,color:#fff
-    style OPEN fill:#25315a,stroke:#9c9cf9,color:#fff
 ```
 
-**Ordre de priorité :** Groq → Mistral → OpenRouter. Les modèles gratuits OpenRouter sont utilisés en cascade lorsque ce fournisseur est configuré. Pour les traductions, **LibreTranslate** est essayé avant le repli sur LLM.
+**IA :** une passerelle compatible OpenAI (par exemple OmniRoute) gère les modèles et les replis. NewsAI utilise le modèle ou combo défini par `LLM_MODEL`. Pour les traductions, **LibreTranslate** reste prioritaire.
 
 Cette stratégie améliore la résilience, **sans garantir** la disponibilité, la gratuité ni l'exactitude des réponses des services tiers.
 
@@ -96,7 +91,7 @@ Cette stratégie améliore la résilience, **sans garantir** la disponibilité, 
 
 Le moyen le plus simple pour lancer NewsAI, y compris depuis un environnement **Coolify**.
 
-**Prérequis :** Docker avec Compose, un jeton d'administration robuste et **au moins une clé API LLM** pour les fonctionnalités IA (Groq, Mistral ou OpenRouter).
+**Prérequis :** Docker avec Compose, un jeton d'administration robuste et **une passerelle LLM compatible OpenAI configurée** pour les fonctionnalités IA.
 
 ### 1. Récupérer le dépôt
 
@@ -108,16 +103,16 @@ cp server/.env.example .env
 
 ### 2. Configurer `.env`
 
-Définissez un jeton `ADMIN_TOKEN` aléatoire d'au moins **32 caractères** et au moins une clé LLM :
+Définissez un jeton `ADMIN_TOKEN` aléatoire d'au moins **32 caractères** et les trois paramètres de la passerelle IA :
 
 ```dotenv
 # Obligatoire pour l'administration des sources
 ADMIN_TOKEN=remplacer_par_un_jeton_aleatoire_de_32_caracteres_minimum
 
-# Au moins une clé pour les fonctions IA
-GROQ_API_KEY=
-MISTRAL_API_KEY=
-OPENROUTER_API_KEY=
+# URL terminant par /v1, sans /chat/completions
+LLM_BASE_URL=https://gateway.example/v1
+LLM_API_KEY=
+LLM_MODEL=your-combo
 
 # Traduction en développement local ; voir note Docker ci-dessous
 TRANSLATION_URL=https://translate.techsentinel.fr/translate
@@ -141,7 +136,7 @@ Ouvrez **http://localhost:8080**.
 
 Le conteneur initialise Prisma/SQLite et charge les sources par défaut au démarrage. Le volume nommé `news-data` conserve la base SQLite lors de la recréation du conteneur.
 
-**Pour Coolify :** importez le dépôt Git, utilisez le déploiement Docker Compose, configurez les variables d'environnement dans Coolify et exposez le service sur le port interne `3000`.
+**Pour Coolify :** importez le dépôt Git, utilisez le déploiement Docker Compose, configurez les variables d'environnement dans Coolify et exposez le service sur le port interne `3000`. Vérifiez que la passerelle est accessible depuis le conteneur, que le modèle/combo existe et qu'une requête non streamée à `/v1/chat/completions` retourne un texte dans `choices[0].message.content`. Les anciens paramètres fournisseurs ne sont plus utilisés ; les retirer après validation.
 
 ## 💻 Développement local
 
@@ -158,7 +153,7 @@ Dans un premier terminal :
 git clone https://github.com/neosoda/news.git
 cd news/server
 cp .env.example .env
-# Renseignez ADMIN_TOKEN et au moins une clé LLM dans .env
+# Renseignez ADMIN_TOKEN, LLM_BASE_URL, LLM_API_KEY et LLM_MODEL dans .env
 npm ci
 npx prisma generate
 npx prisma db push
@@ -198,7 +193,7 @@ Un backend chargé de la collecte et des traitements, un frontend léger centré
 | **API** | Node.js 22, Express 5 | Endpoints, accès aux données et contrôle des requêtes. |
 | **Veille** | rss-parser, node-cron, parse5 | Ingestion, nettoyage, enrichissement et planification des flux. |
 | **Données** | SQLite, Prisma 5 | Articles, sources, favoris et cache des briefs. |
-| **IA / traduction** | Groq, Mistral, OpenRouter, LibreTranslate | Synthèse, catégorisation et traduction avec stratégies de repli. |
+| **IA / traduction** | Passerelle OpenAI-compatible, LibreTranslate | Synthèse, catégorisation et traduction ; replis gérés par la passerelle. |
 | **Déploiement** | Docker, Docker Compose | Conteneur applicatif et stockage persistant. |
 
 ```text
