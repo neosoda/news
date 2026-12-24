@@ -1,0 +1,27 @@
+name: Tests serveur
+on:
+  pull_request:
+    paths: ['server/**', '.github/workflows/server-tests.yml']
+permissions:
+  contents: read
+concurrency:
+  group: server-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm audit --audit-level=high
+      - run: npm test
