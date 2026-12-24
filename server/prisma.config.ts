@@ -3,12 +3,21 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
+function normalizeSqliteUrl(rawUrl?: string): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) {
+    return "file:./dev.db";
+  }
+  return trimmed.startsWith("file:") ? trimmed : `file:${trimmed}`;
+}
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    seed: "node prisma/seed.js",
   },
   datasource: {
-    url: process.env["SQLITE_URL"] ?? process.env["DATABASE_URL"] ?? "file:./dev.db",
+    url: normalizeSqliteUrl(process.env["SQLITE_URL"] ?? process.env["DATABASE_URL"]),
   },
 });

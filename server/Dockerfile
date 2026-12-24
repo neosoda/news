@@ -1,6 +1,6 @@
-FROM node:22-alpine
+FROM node:26-alpine
 
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl python3 make g++
 
 ENV SQLITE_URL=file:/app/prisma/dev.db
 WORKDIR /app

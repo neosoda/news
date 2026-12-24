@@ -1,4 +1,4 @@
-FROM node:22-alpine AS client-build
+FROM node:26-alpine AS client-build
 
 WORKDIR /app
 COPY client/package*.json ./client/
@@ -6,7 +6,9 @@ RUN cd client && npm ci
 COPY client ./client
 RUN cd client && npm run build
 
-FROM node:22-alpine AS server-build
+FROM node:26-alpine AS server-build
+
+RUN apk add --no-cache python3 make g++
 
 WORKDIR /app
 COPY server/package*.json ./server/
@@ -14,7 +16,7 @@ RUN cd server && npm ci
 COPY server ./server
 RUN cd server && npx prisma generate
 
-FROM node:22-alpine
+FROM node:26-alpine
 
 RUN apk add --no-cache openssl
 

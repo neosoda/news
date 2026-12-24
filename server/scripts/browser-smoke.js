@@ -36,7 +36,7 @@ async function main() {
     if (!fixtureEnv.SQLITE_URL) {
         fixtureEnv.SQLITE_URL = `file:${join(dir, 'fixture.db').replace(/\\/g, '/')}`;
         const serverDir = join(__dirname, '..');
-        const push = spawnSync('npx', ['prisma', 'db', 'push', '--skip-generate'], {
+        const push = spawnSync('npx', ['prisma', 'db', 'push'], {
             cwd: serverDir,
             env: fixtureEnv,
             stdio: 'inherit'

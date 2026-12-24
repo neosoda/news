@@ -1,6 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../db');
 const { BREACH_SOURCES } = require('../services/breachSources');
-const prisma = new PrismaClient();
 
 async function main() {
     const sources = [

@@ -21,7 +21,7 @@ Flux RSS + CERT-FR + Fuites de données + YouTube RSS + CISA KEV
   └── Regroupement éditorial 48 h + tendances 24 h (sans LLM)
        │
        ▼
-  SQLite (Prisma 5 ORM)
+  SQLite (Prisma 7 ORM + `@prisma/adapter-better-sqlite3`)
        │
        ▼
   Express 5 API (server/index.js + server/routes.js)
