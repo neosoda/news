@@ -1,7 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('./db');
 const { fetchAndProcessFeed } = require('./services/rss');
-
-const prisma = new PrismaClient();
 
 async function testAllSources() {
     console.log('========================================');

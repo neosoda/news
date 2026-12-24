@@ -12,7 +12,7 @@ Agrégation RSS · Briefs IA · Cybersécurité · Vidéos · Fuites de données
 
 <br />
 
-[![Node.js](https://img.shields.io/badge/Node.js-22-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-26-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-087EA4?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#-déploiement-avec-docker)
 [![Self-hosted](https://img.shields.io/badge/Self--hosted-Yes-27c4c9?style=for-the-badge)](#-déploiement-avec-docker)
@@ -145,7 +145,7 @@ Le conteneur initialise Prisma/SQLite et charge les sources par défaut au déma
 
 <br />
 
-Prévoir **Node.js 22+**, npm et un accès réseau vers les fournisseurs configurés.
+Prévoir **Node.js 26 LTS**, npm et un accès réseau vers les fournisseurs configurés.
 
 Dans un premier terminal :
 
@@ -190,9 +190,9 @@ Un backend chargé de la collecte et des traitements, un frontend léger centré
 | Couche | Technologies | Rôle |
 |---|---|---|
 | **Interface** | React 19, Vite 7, Tailwind CSS, TanStack Query | Lecture, recherche, navigation, briefs, favoris et administration. |
-| **API** | Node.js 22, Express 5 | Endpoints, accès aux données et contrôle des requêtes. |
+| **API** | Node.js 26 LTS, Express 5 | Endpoints, accès aux données et contrôle des requêtes. |
 | **Veille** | rss-parser, node-cron, parse5 | Ingestion, nettoyage, enrichissement et planification des flux. |
-| **Données** | SQLite, Prisma 5 | Articles, sources, favoris et cache des briefs. |
+| **Données** | SQLite, Prisma 7 | Articles, sources, favoris et cache des briefs. |
 | **IA / traduction** | Passerelle OpenAI-compatible, LibreTranslate | Synthèse, catégorisation et traduction ; replis gérés par la passerelle. |
 | **Déploiement** | Docker, Docker Compose | Conteneur applicatif et stockage persistant. |
 

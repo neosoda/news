@@ -1,14 +1,25 @@
 const { PrismaClient } = require('@prisma/client');
+const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3');
 require('dotenv').config();
 
-// Auto-fix SQLITE_URL prefix if missing or empty
-if (!process.env.SQLITE_URL || process.env.SQLITE_URL.trim() === "") {
-    process.env.SQLITE_URL = 'file:/app/prisma/dev.db';
-} else if (!process.env.SQLITE_URL.startsWith('file:')) {
-    process.env.SQLITE_URL = `file:${process.env.SQLITE_URL}`;
+function normalizeSqliteUrl(rawUrl) {
+    if (!rawUrl || rawUrl.trim() === '') {
+        return 'file:/app/prisma/dev.db';
+    }
+    const trimmed = rawUrl.trim();
+    return trimmed.startsWith('file:') ? trimmed : `file:${trimmed}`;
 }
 
+const sqliteUrl = normalizeSqliteUrl(process.env.SQLITE_URL);
+process.env.SQLITE_URL = sqliteUrl;
+
+const adapter = new PrismaBetterSqlite3(
+    { url: sqliteUrl },
+    { timestampFormat: 'unixepoch-ms' }
+);
+
 const prisma = new PrismaClient({
+    adapter,
     log: ['error', 'warn'],
 });
 
