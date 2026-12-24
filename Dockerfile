@@ -1,4 +1,4 @@
-FROM node:22-alpine AS client-build
+FROM node:26-alpine AS client-build
 
 WORKDIR /app
 COPY client/package*.json ./client/
