@@ -16,7 +16,7 @@ Flux RSS + CERT-FR + Fuites de données + YouTube RSS + CISA KEV
   ┌── Validation SSRF / DNS pinning (urlSafety.js)
   ├── Déduplication URL + SHA-256 + titleSignature + Jaccard
   ├── Réparation mojibake UTF-8/Latin-1 (encoding.js)
-  ├── Traduction (LibreTranslate d'abord, cascade LLM en repli)
+  ├── Traduction (LibreTranslate d'abord, passerelle LLM en repli)
   ├── Catégorisation (LLM + repli heuristique local)
   └── Regroupement éditorial 48 h + tendances 24 h (sans LLM)
        │
@@ -30,20 +30,9 @@ Flux RSS + CERT-FR + Fuites de données + YouTube RSS + CISA KEV
   React 19 SPA (client/ — Vite 7, Tailwind CSS, TanStack Query)
 ```
 
-## Cascade IA : Schéma de Priorité
+## IA : passerelle unique
 
-### Traduction (EN → FR)
-
-1. **LibreTranslate** (`TRANSLATION_URL`, défaut `https://translate.techsentinel.fr/translate`) — cooldown de 10 min en cas d'erreur réseau
-2. **Groq** (`llama-3.1-8b-instant`)
-3. **Mistral** (`mistral-small-latest`)
-4. **OpenRouter** (cascade modèles `:free`)
-
-### Résumé / Catégorisation / Brief Quotidien
-
-1. **Groq** (`llama-3.1-8b-instant`)
-2. **Mistral** (`mistral-small-latest`)
-3. **OpenRouter** (cascade de 6 modèles gratuits)
+LibreTranslate reste prioritaire pour la traduction. Les résumés, la catégorisation, les briefs et le repli de traduction utilisent la passerelle compatible OpenAI configurée par `LLM_BASE_URL`, `LLM_API_KEY` et `LLM_MODEL`. La passerelle gère les fournisseurs et les replis ; aucun modèle fournisseur n'est codé en dur dans NewsAI.
 
 ## Fichiers Clés
 
@@ -53,7 +42,7 @@ Flux RSS + CERT-FR + Fuites de données + YouTube RSS + CISA KEV
 | `server/routes.js` | Endpoints REST publics et admin, coalescence des générations IA |
 | `server/services/rss.js` | Ingestion RSS bornée (5 Mo, 200 items), déduplication, récupération d'images |
 | `server/services/ai.js` | Orchestrateur IA (LibreTranslate + LLM + retry validation citations du brief) |
-| `server/services/openrouter.js` | Moteur LLM multi-provider (Groq → Mistral → OpenRouter) |
+| `server/services/llm.js` | Client LLM compatible OpenAI, timeout et validation de réponse |
 | `server/services/briefQuality.js` | Validation structurelle et bornage des citations `[n]` du brief |
 | `server/services/editorial.js` | Dossiers multisources et tendances de mots-clés (48 h, max 500 articles) |
 | `server/services/kev.js` | Catalogue CISA KEV avec cache 1 h, miroir officiel et index CVE en cache |
@@ -68,9 +57,9 @@ Flux RSS + CERT-FR + Fuites de données + YouTube RSS + CISA KEV
 SQLITE_URL=file:./prisma/dev.db
 ADMIN_TOKEN=...                     # Obligatoire (>= 32 caractères) pour /sources et routes admin
 ALLOWED_ORIGINS=                    # Vide si le frontend est servi par Express en production
-GROQ_API_KEY=...                    # Priorité 1 LLM
-MISTRAL_API_KEY=...                 # Repli niveau 2
-OPENROUTER_API_KEY=...              # Repli final
+LLM_BASE_URL=https://gateway.example/v1
+LLM_API_KEY=...
+LLM_MODEL=your-combo
 TRANSLATION_URL=https://translate.techsentinel.fr/translate
 ENABLE_SCHEDULED_BRIEF=false        # true pour générer le brief à 07h00 Europe/Paris
 PORT=3000

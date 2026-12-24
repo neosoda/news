@@ -1,6 +1,6 @@
 const { validateBrief } = require('./briefQuality');
 const axios = require('axios');
-const { generateResponse } = require('./openrouter');
+const { generateResponse } = require('./llm');
 const { repairMojibake } = require('./encoding');
 
 let isLibreTranslateAvailable = true;
@@ -201,7 +201,7 @@ async function translateText(text) {
     } catch (error) {
         if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
             if (isLibreTranslateAvailable) {
-                console.warn(`LibreTranslate unavailable at ${translationUrl}. Falling back to LLM (Groq → Mistral → OpenRouter).`);
+                console.warn(`LibreTranslate unavailable at ${translationUrl}. Falling back to the configured LLM gateway.`);
                 isLibreTranslateAvailable = false;
                 lastLibreTranslateCheck = Date.now();
             }

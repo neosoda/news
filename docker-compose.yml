@@ -12,9 +12,9 @@ services:
       - SQLITE_URL=file:/app/prisma/dev.db
       - ADMIN_TOKEN=${ADMIN_TOKEN:?Set ADMIN_TOKEN to a random value of at least 32 characters}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
-      - GROQ_API_KEY=${GROQ_API_KEY}
-      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
-      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL:-}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-}
       - TRANSLATION_URL=${TRANSLATION_URL:-https://translate.techsentinel.fr/translate}
       - ENABLE_IMAGE_RECOVERY_FETCH=true
       - SOURCE_FAILURE_COOLDOWN_MINUTES=60
