@@ -196,7 +196,7 @@ Un backend chargé de la collecte et des traitements, un frontend léger centré
 |---|---|---|
 | **Interface** | React 19, Vite 7, Tailwind CSS, TanStack Query | Lecture, recherche, navigation, briefs, favoris et administration. |
 | **API** | Node.js 22, Express 5 | Endpoints, accès aux données et contrôle des requêtes. |
-| **Veille** | rss-parser, node-cron, Cheerio | Ingestion, nettoyage, enrichissement et planification des flux. |
+| **Veille** | rss-parser, node-cron, htmlparser2 | Ingestion, nettoyage, enrichissement et planification des flux. |
 | **Données** | SQLite, Prisma 5 | Articles, sources, favoris et cache des briefs. |
 | **IA / traduction** | Groq, Mistral, OpenRouter, LibreTranslate | Synthèse, catégorisation et traduction avec stratégies de repli. |
 | **Déploiement** | Docker, Docker Compose | Conteneur applicatif et stockage persistant. |

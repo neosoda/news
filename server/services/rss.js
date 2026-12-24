@@ -7,7 +7,7 @@ const parser = new Parser({
         'Accept': 'application/rss+xml, application/xml, text/xml, */*'
     }
 });
-const cheerio = require('cheerio');
+const { findFirstTags } = require('./htmlTags');
 const axios = require('axios');
 const { translateText, categorizeArticle } = require('./ai');
 const {
@@ -150,11 +150,10 @@ function extractImageFromHtmlFragment(html, baseUrl) {
     }
 
     try {
-        const $ = cheerio.load(html);
-        const firstImage = $('img').first();
-        const directSrc = firstImage.attr('src');
-        const lazySrc = firstImage.attr('data-src') || firstImage.attr('data-original');
-        const srcSetCandidate = parseSrcSetFirstCandidate(firstImage.attr('srcset'));
+        const { image = {} } = findFirstTags(html, { image: (name) => name === 'img' });
+        const directSrc = image.src;
+        const lazySrc = image['data-src'] || image['data-original'];
+        const srcSetCandidate = parseSrcSetFirstCandidate(image.srcset);
         const rawImage = directSrc || lazySrc || srcSetCandidate;
         return normalizeImageUrl(rawImage, baseUrl);
     } catch {
@@ -1681,9 +1680,11 @@ async function fetchAndProcessFeed(source) {
                                     'Accept': 'text/html,application/xhtml+xml'
                                 }
                             });
-                            const $ = cheerio.load(response.data);
-                            const metaImage = $('meta[property="og:image"]').attr('content') ||
-                                $('meta[name="twitter:image"]').attr('content');
+                            const meta = findFirstTags(response.data, {
+                                og: (name, a) => name === 'meta' && a.property === 'og:image',
+                                twitter: (name, a) => name === 'meta' && a.name === 'twitter:image'
+                            });
+                            const metaImage = meta.og?.content || meta.twitter?.content;
                             image = normalizeImageUrl(metaImage, linkValidation.normalizedUrl) ||
                                 extractImageFromHtmlFragment(response.data, linkValidation.normalizedUrl);
                         } catch (e) {

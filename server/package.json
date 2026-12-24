@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test test/adminAuth.test.js test/adminRoutes.test.js test/urlSafety.test.js test/encoding.test.js test/articleFeedExclusion.test.js test/titleSignatureDedup.test.js test/editorial.test.js test/kev.test.js test/briefQuality.test.js",
+    "test": "node --test test/adminAuth.test.js test/adminRoutes.test.js test/urlSafety.test.js test/encoding.test.js test/articleFeedExclusion.test.js test/titleSignatureDedup.test.js test/editorial.test.js test/kev.test.js test/htmlTags.test.js test/briefQuality.test.js",
     "dev": "nodemon index.js",
     "repair:encoding": "node scripts/repair-encoding.js"
   },
@@ -16,10 +16,10 @@
     "@mistralai/mistralai": "^1.11.0",
     "@prisma/client": "^5.22.0",
     "axios": "^1.13.2",
-    "cheerio": "^1.1.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "htmlparser2": "^12.0.0",
     "node-cron": "^4.2.1",
     "prisma": "^5.22.0",
     "rss-parser": "^3.13.0"
