@@ -70,9 +70,31 @@ function createRateLimiter({ limit, windowMs = DEFAULT_ADMIN_WINDOW_MS, key = (r
     };
 }
 
+function requireSourcesCatalogReader(req, res, next) {
+    const expectedToken = (process.env.SOURCES_CATALOG_TOKEN || '').trim();
+    if (!expectedToken || expectedToken.length < 32) {
+        return res.status(503).json({
+            error: 'Catalogue interne verrouillé : SOURCES_CATALOG_TOKEN doit contenir au moins 32 caractères.',
+            code: 'sources_catalog_not_configured'
+        });
+    }
+
+    const authHeader = req.get('Authorization') || '';
+    const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+    if (!match) {
+        return res.status(401).json({ error: 'Jeton Bearer requis.', code: 'sources_catalog_auth_required' });
+    }
+    if (!secureCompare(expectedToken, match[1].trim())) {
+        return res.status(403).json({ error: 'Jeton de lecture catalogue invalide.', code: 'sources_catalog_auth_invalid' });
+    }
+    return next();
+}
+
 module.exports = {
     createCorsOptions,
     requireAdmin,
+    requireSourcesCatalogReader,
+    limitSourcesCatalog: createRateLimiter({ limit: 30 }),
     limitAdminMutation: createRateLimiter({ limit: 30 }),
     limitSummarization: createRateLimiter({ limit: 20 }),
     limitAIGeneration: createRateLimiter({ limit: 60, key: () => 'global' }),
