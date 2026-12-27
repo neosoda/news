@@ -5,7 +5,7 @@ const { summarizeArticle } = require('./services/ai');
 const { fetchVideos, parseLimit, parseTopics } = require('./services/videos');
 const { validateOutboundHttpUrl } = require('./services/urlSafety');
 const { getCanonicalFeedUrl, getUnsupportedFeedReason } = require('./services/feedUrlCatalog');
-const { requireAdmin, limitAdminMutation, limitSummarization, limitAIGeneration, limitVideos } = require('./services/adminAuth');
+const { requireAdmin, requireSourcesCatalogReader, limitSourcesCatalog, limitAdminMutation, limitSummarization, limitAIGeneration, limitVideos } = require('./services/adminAuth');
 const {
     getFeedUpdateStatus,
     requestFeedRefresh,
@@ -445,6 +445,57 @@ router.get('/source-observatory', async (req, res) => {
     } catch (error) {
         console.error('Observatory failed:', error);
         res.status(503).json({ error: 'Observatoire indisponible.' });
+    }
+});
+
+// Read-only authenticated internal sources catalog for authorized consumers (e.g. SentinelSocial).
+// Never exposes admin credentials or mutation capabilities; applies feedUrlCatalog rewrites/exclusions.
+router.get('/internal/sources-catalog', limitSourcesCatalog, requireSourcesCatalogReader, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const sources = await prisma.source.findMany({
+            select: {
+                id: true,
+                name: true,
+                url: true,
+                category: true,
+                isActive: true,
+                consecutiveFailures: true,
+                lastFetched: true,
+                lastError: true
+            },
+            orderBy: [
+                { isActive: 'desc' },
+                { name: 'asc' }
+            ]
+        });
+
+        const catalog = sources.map((source) => {
+            const rawUrl = typeof source.url === 'string' ? source.url.trim() : '';
+            const canonicalUrl = getCanonicalFeedUrl(rawUrl) || rawUrl;
+            const unsupportedReason = getUnsupportedFeedReason(rawUrl) || getUnsupportedFeedReason(canonicalUrl) || null;
+            return {
+                id: source.id,
+                name: repairMojibake(source.name || ''),
+                url: rawUrl,
+                canonicalUrl,
+                unsupportedReason,
+                category: repairMojibake(source.category || 'General'),
+                isActive: Boolean(source.isActive),
+                consecutiveFailures: source.consecutiveFailures ?? 0,
+                lastFetched: source.lastFetched ? source.lastFetched.toISOString() : null,
+                lastError: source.lastError ? repairMojibake(source.lastError) : null
+            };
+        });
+
+        return res.json({
+            exportedAt: new Date().toISOString(),
+            total: catalog.length,
+            sources: catalog
+        });
+    } catch (error) {
+        console.error('Error exporting internal sources catalog:', error);
+        return res.status(503).json({ error: 'Catalogue de sources indisponible.' });
     }
 });
 
